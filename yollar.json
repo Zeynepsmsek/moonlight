@@ -1,0 +1,302 @@
+[
+  {
+    "bitis": "TAT",
+    "hava_bolgesi": "Tatvan",
+    "uzunluk_km": 25,
+    "tip": "asfalt",
+    "baslangic": "M",
+    "id": "Y01",
+    "durum": "acik",
+    "en_yuksek_rakim_m": 1700
+  },
+  {
+    "durum": "acik",
+    "hava_bolgesi": "Güroymak",
+    "id": "Y02",
+    "uzunluk_km": 30,
+    "tip": "asfalt",
+    "baslangic": "M",
+    "bitis": "GUR",
+    "en_yuksek_rakim_m": 1550
+  },
+  {
+    "durum": "acik",
+    "en_yuksek_rakim_m": 1600,
+    "uzunluk_km": 35,
+    "id": "Y03",
+    "baslangic": "M",
+    "hava_bolgesi": "Mutki",
+    "tip": "asfalt",
+    "bitis": "MUT"
+  },
+  {
+    "en_yuksek_rakim_m": 1900,
+    "bitis": "HIZ",
+    "tip": "asfalt",
+    "durum": "acik",
+    "uzunluk_km": 45,
+    "baslangic": "M",
+    "id": "Y04",
+    "hava_bolgesi": "Hizan"
+  },
+  {
+    "durum": "acik",
+    "en_yuksek_rakim_m": 1750,
+    "hava_bolgesi": "Ahlat",
+    "uzunluk_km": 40,
+    "baslangic": "TAT",
+    "id": "Y05",
+    "tip": "asfalt",
+    "bitis": "AHL"
+  },
+  {
+    "durum": "acik",
+    "id": "Y06",
+    "en_yuksek_rakim_m": 1720,
+    "hava_bolgesi": "Adilcevaz",
+    "uzunluk_km": 30,
+    "baslangic": "AHL",
+    "tip": "asfalt",
+    "bitis": "ADC"
+  },
+  {
+    "durum": "acik",
+    "hava_bolgesi": "Güroymak",
+    "en_yuksek_rakim_m": 1680,
+    "baslangic": "TAT",
+    "id": "Y07",
+    "uzunluk_km": 25,
+    "tip": "asfalt",
+    "bitis": "GUR"
+  },
+  {
+    "bitis": "K05",
+    "hava_bolgesi": "Hizan",
+    "tip": "asfalt",
+    "durum": "acik",
+    "en_yuksek_rakim_m": 1450,
+    "uzunluk_km": 9,
+    "baslangic": "HIZ",
+    "id": "Y08"
+  },
+  {
+    "durum": "acik",
+    "uzunluk_km": 11,
+    "id": "Y09",
+    "hava_bolgesi": "Hizan",
+    "tip": "stabilize",
+    "baslangic": "K05",
+    "bitis": "K03",
+    "en_yuksek_rakim_m": 1900
+  },
+  {
+    "id": "Y10",
+    "bitis": "K04",
+    "tip": "toprak",
+    "en_yuksek_rakim_m": 2080,
+    "uzunluk_km": 7,
+    "durum": "acik",
+    "baslangic": "K03",
+    "hava_bolgesi": "Hizan"
+  },
+  {
+    "hava_bolgesi": "Hizan",
+    "bitis": "K04",
+    "uzunluk_km": 18,
+    "tip": "stabilize",
+    "en_yuksek_rakim_m": 1950,
+    "id": "Y11",
+    "baslangic": "HIZ",
+    "durum": "acik"
+  },
+  {
+    "en_yuksek_rakim_m": 2010,
+    "hava_bolgesi": "Merkez",
+    "bitis": "K03",
+    "durum": "kapali",
+    "baslangic": "K16",
+    "id": "Y12",
+    "tip": "toprak",
+    "uzunluk_km": 14
+  },
+  {
+    "id": "Y13",
+    "bitis": "K01",
+    "en_yuksek_rakim_m": 1640,
+    "uzunluk_km": 8,
+    "tip": "asfalt",
+    "baslangic": "M",
+    "hava_bolgesi": "Merkez",
+    "durum": "acik"
+  },
+  {
+    "en_yuksek_rakim_m": 1920,
+    "bitis": "K16",
+    "uzunluk_km": 12,
+    "id": "Y14",
+    "hava_bolgesi": "Merkez",
+    "baslangic": "K01",
+    "tip": "stabilize",
+    "durum": "acik"
+  },
+  {
+    "en_yuksek_rakim_m": 1720,
+    "hava_bolgesi": "Merkez",
+    "id": "Y15",
+    "bitis": "K02",
+    "durum": "acik",
+    "baslangic": "M",
+    "tip": "asfalt",
+    "uzunluk_km": 10
+  },
+  {
+    "en_yuksek_rakim_m": 1910,
+    "hava_bolgesi": "Merkez",
+    "durum": "riskli",
+    "baslangic": "K02",
+    "uzunluk_km": 9,
+    "id": "Y16",
+    "bitis": "K16",
+    "tip": "toprak"
+  },
+  {
+    "bitis": "K07",
+    "uzunluk_km": 7,
+    "en_yuksek_rakim_m": 1360,
+    "hava_bolgesi": "Mutki",
+    "id": "Y17",
+    "baslangic": "MUT",
+    "tip": "asfalt",
+    "durum": "acik"
+  },
+  {
+    "en_yuksek_rakim_m": 1790,
+    "tip": "stabilize",
+    "durum": "acik",
+    "bitis": "K06",
+    "baslangic": "K07",
+    "hava_bolgesi": "Mutki",
+    "uzunluk_km": 10,
+    "id": "Y18"
+  },
+  {
+    "tip": "toprak",
+    "id": "Y19",
+    "uzunluk_km": 8,
+    "en_yuksek_rakim_m": 1980,
+    "durum": "acik",
+    "bitis": "K08",
+    "hava_bolgesi": "Mutki",
+    "baslangic": "K06"
+  },
+  {
+    "baslangic": "MUT",
+    "id": "Y20",
+    "durum": "acik",
+    "en_yuksek_rakim_m": 1990,
+    "tip": "stabilize",
+    "uzunluk_km": 22,
+    "bitis": "K08",
+    "hava_bolgesi": "Mutki"
+  },
+  {
+    "durum": "acik",
+    "en_yuksek_rakim_m": 1690,
+    "hava_bolgesi": "Tatvan",
+    "uzunluk_km": 9,
+    "bitis": "K09",
+    "baslangic": "TAT",
+    "tip": "asfalt",
+    "id": "Y21"
+  },
+  {
+    "uzunluk_km": 13,
+    "baslangic": "K09",
+    "hava_bolgesi": "Tatvan",
+    "tip": "toprak",
+    "durum": "acik",
+    "bitis": "K10",
+    "id": "Y22",
+    "en_yuksek_rakim_m": 2140
+  },
+  {
+    "bitis": "K11",
+    "tip": "asfalt",
+    "id": "Y23",
+    "uzunluk_km": 6,
+    "baslangic": "AHL",
+    "en_yuksek_rakim_m": 1770,
+    "hava_bolgesi": "Ahlat",
+    "durum": "acik"
+  },
+  {
+    "baslangic": "K11",
+    "durum": "acik",
+    "bitis": "K10",
+    "hava_bolgesi": "Ahlat",
+    "en_yuksek_rakim_m": 2130,
+    "uzunluk_km": 16,
+    "id": "Y24",
+    "tip": "stabilize"
+  },
+  {
+    "tip": "asfalt",
+    "durum": "acik",
+    "id": "Y25",
+    "hava_bolgesi": "Adilcevaz",
+    "baslangic": "ADC",
+    "bitis": "K13",
+    "uzunluk_km": 7,
+    "en_yuksek_rakim_m": 1700
+  },
+  {
+    "id": "Y26",
+    "uzunluk_km": 12,
+    "baslangic": "K13",
+    "en_yuksek_rakim_m": 1990,
+    "hava_bolgesi": "Adilcevaz",
+    "bitis": "K12",
+    "durum": "acik",
+    "tip": "stabilize"
+  },
+  {
+    "hava_bolgesi": "Adilcevaz",
+    "bitis": "K12",
+    "uzunluk_km": 15,
+    "tip": "toprak",
+    "en_yuksek_rakim_m": 2000,
+    "durum": "riskli",
+    "baslangic": "ADC",
+    "id": "Y27"
+  },
+  {
+    "baslangic": "GUR",
+    "tip": "asfalt",
+    "uzunluk_km": 6,
+    "durum": "acik",
+    "en_yuksek_rakim_m": 1460,
+    "id": "Y28",
+    "hava_bolgesi": "Güroymak",
+    "bitis": "K14"
+  },
+  {
+    "id": "Y29",
+    "bitis": "K15",
+    "baslangic": "K14",
+    "uzunluk_km": 9,
+    "durum": "acik",
+    "tip": "stabilize",
+    "en_yuksek_rakim_m": 1840,
+    "hava_bolgesi": "Güroymak"
+  },
+  {
+    "baslangic": "K15",
+    "bitis": "K01",
+    "tip": "toprak",
+    "en_yuksek_rakim_m": 1850,
+    "id": "Y30",
+    "hava_bolgesi": "Merkez",
+    "uzunluk_km": 14,
+    "durum": "acik"
+  }
+]
