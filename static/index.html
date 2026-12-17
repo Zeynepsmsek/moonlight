@@ -55,15 +55,45 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
             Kış Kalkanı
             <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
-              Modül 1 · Temel Sistem
+              Modül 1 &amp; 2 · Risk ve Rota
             </span>
           </h1>
-          <p class="text-xs text-slate-400">Bitlis İli Kış Ulaşım Ağı ve Yol Durumu Karar Destek Sistemi</p>
+          <p class="text-xs text-slate-400">Bitlis İli Kış Ulaşım Ağı, Dinamik Risk Motoru ve En Yakın Hastane Rota Sistemi</p>
         </div>
       </div>
 
-      <!-- Summary Status Counters -->
+      <!-- Hour Selector & Summary Counters -->
       <div class="flex flex-wrap items-center gap-2 text-xs">
+        <!-- Saat Seçici -->
+        <div class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 flex flex-wrap items-center gap-2.5">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input
+              id="risk-mode-toggle"
+              type="checkbox"
+              checked
+              onchange="onHourControlChange()"
+              class="rounded border-slate-500 text-sky-500 focus:ring-sky-500"
+            />
+            <span class="text-slate-300 font-medium">Saatlik Risk</span>
+          </label>
+          <input
+            id="hour-slider"
+            type="range"
+            min="0"
+            max="23"
+            value="7"
+            oninput="syncHourInput(this.value)"
+            onchange="onHourControlChange()"
+            class="w-24 sm:w-32 accent-sky-400 cursor-pointer"
+            title="Saat seçin (00:00 - 23:00)"
+          />
+          <select
+            id="hour-select"
+            onchange="syncHourSelect(this.value)"
+            class="bg-slate-900 border border-slate-600 text-sky-300 font-mono font-bold rounded px-1.5 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-sky-400"
+          ></select>
+        </div>
+
         <div class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1.5">
           <span class="text-slate-400">Yerleşim:</span>
           <span id="stat-yerlesim" class="font-semibold text-white">—</span>
@@ -107,12 +137,12 @@
     <!-- Left Sidebar: Lists & Filters -->
     <section class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[420px] lg:min-h-0 overflow-hidden">
       <!-- Tabs -->
-      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1 gap-1 shrink-0">
+      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 p-1 gap-1 shrink-0">
         <button
           id="tab-btn-yerlesimler"
           type="button"
           onclick="switchTab('yerlesimler')"
-          class="py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
         >
           Yerleşimler (<span id="count-yerlesimler">0</span>)
         </button>
@@ -120,9 +150,17 @@
           id="tab-btn-yollar"
           type="button"
           onclick="switchTab('yollar')"
-          class="py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+          class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
         >
           Yollar (<span id="count-yollar">0</span>)
+        </button>
+        <button
+          id="tab-btn-rota"
+          type="button"
+          onclick="switchTab('rota')"
+          class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          Rota Bul
         </button>
       </div>
 
@@ -234,6 +272,66 @@
         </div>
         <div id="road-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
       </div>
+
+      <!-- Route Finder Tab -->
+      <div id="tab-rota" class="hidden flex-1 flex flex-col min-h-0">
+        <form onsubmit="findRoute(event)" class="p-3 border-b border-slate-100 space-y-2.5 bg-slate-50/50 shrink-0">
+          <div>
+            <label for="route-source" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Başlangıç Yerleşimi
+            </label>
+            <select
+              id="route-source"
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+            ></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="route-vehicle" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Araç Tipi
+              </label>
+              <select
+                id="route-vehicle"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="standart">Standart</option>
+                <option value="4x4">4x4 (Ambulans)</option>
+              </select>
+            </div>
+            <div>
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Aktif Saat
+              </span>
+              <div
+                id="route-hour-badge"
+                class="w-full rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-sm font-mono font-semibold text-slate-700"
+              >
+                07:00
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button
+              type="submit"
+              class="flex-1 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold transition"
+            >
+              En Yakın Hastaneyi Bul
+            </button>
+            <button
+              type="button"
+              onclick="clearRouteHighlight()"
+              class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 transition"
+            >
+              Temizle
+            </button>
+          </div>
+        </form>
+        <div id="route-result" class="flex-1 overflow-y-auto custom-scroll p-3">
+          <div class="text-center text-xs text-slate-500 py-8 leading-relaxed">
+            Bir başlangıç yerleşimi ve araç tipi seçerek en yakın hastaneye en düşük maliyetli rotayı hesaplayın.
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Center Map Panel -->
@@ -276,6 +374,10 @@
           <div class="flex items-center gap-2">
             <span class="inline-block w-5 h-1 rounded bg-red-600"></span>
             <span>Kapalı Yol</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-5 h-1.5 rounded bg-sky-500"></span>
+            <span>Seçili Hastane Rotası</span>
           </div>
         </div>
       </div>
@@ -344,12 +446,17 @@
       settlementsById: {},
       filteredSettlements: [],
       allRoads: [],
+      roadsById: {},
       filteredRoads: [],
       activeTab: "yerlesimler",
       selectedType: null, // "settlement" | "road" | null
       selectedId: null,
+      riskMode: true,
+      selectedHour: 7,
+      activeRoute: null,
       map: null,
       roadLayer: null,
+      routeLayer: null,
       markerLayer: null,
       markersById: {},
       polylinesById: {},
@@ -408,7 +515,61 @@
       }).addTo(state.map);
 
       state.roadLayer = L.layerGroup().addTo(state.map);
+      state.routeLayer = L.layerGroup().addTo(state.map);
       state.markerLayer = L.layerGroup().addTo(state.map);
+    }
+
+    function formatHour(hourNum) {
+      return `${String(hourNum).padStart(2, "0")}:00`;
+    }
+
+    function initHourControls() {
+      const select = document.getElementById("hour-select");
+      select.innerHTML = Array.from({ length: 24 }, (_, h) => {
+        const label = formatHour(h);
+        return `<option value="${h}">${label}</option>`;
+      }).join("");
+      select.value = String(state.selectedHour);
+      document.getElementById("hour-slider").value = String(state.selectedHour);
+      updateRouteHourBadge();
+    }
+
+    function updateRouteHourBadge() {
+      const badge = document.getElementById("route-hour-badge");
+      if (!badge) return;
+      badge.textContent = state.riskMode ? formatHour(state.selectedHour) : "Manuel (DB)";
+    }
+
+    function syncHourInput(val) {
+      state.selectedHour = Number(val);
+      document.getElementById("hour-select").value = String(state.selectedHour);
+      updateRouteHourBadge();
+    }
+
+    function syncHourSelect(val) {
+      state.selectedHour = Number(val);
+      document.getElementById("hour-slider").value = String(state.selectedHour);
+      onHourControlChange();
+    }
+
+    async function onHourControlChange() {
+      state.riskMode = document.getElementById("risk-mode-toggle").checked;
+      state.selectedHour = Number(document.getElementById("hour-slider").value);
+      updateRouteHourBadge();
+      try {
+        await refreshBaseData();
+        await loadRoads();
+        if (state.selectedType === "road" && state.selectedId) {
+          await selectRoad(state.selectedId, false);
+        } else if (state.selectedType === "settlement" && state.selectedId) {
+          await selectSettlement(state.selectedId, false);
+        }
+        if (state.activeRoute) {
+          await findRoute(null, false);
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
     }
 
     function fitMapToAll() {
@@ -419,21 +580,16 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      const isSettlements = tab === "yerlesimler";
-
-      document.getElementById("tab-yerlesimler").classList.toggle("hidden", !isSettlements);
-      document.getElementById("tab-yollar").classList.toggle("hidden", isSettlements);
-
-      const sBtn = document.getElementById("tab-btn-yerlesimler");
-      const rBtn = document.getElementById("tab-btn-yollar");
-
-      if (isSettlements) {
-        sBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm";
-        rBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
-      } else {
-        rBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm";
-        sBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
-      }
+      const tabs = ["yerlesimler", "yollar", "rota"];
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const isActive = t === tab;
+        panel.classList.toggle("hidden", !isActive);
+        btn.className = isActive
+          ? "py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          : "py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      });
     }
 
     function quickFilterRoadStatus(durum) {
@@ -473,6 +629,21 @@
       havaSelect.innerHTML = `<option value="">Tüm Bölgeler</option>` +
         bolgeler.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
       havaSelect.value = prevHava;
+
+      const routeSource = document.getElementById("route-source");
+      const prevSource = routeSource.value;
+      const sortedSettlements = [...settlements].sort((a, b) => a.id.localeCompare(b.id, "tr"));
+      routeSource.innerHTML = sortedSettlements
+        .map(
+          (s) =>
+            `<option value="${escapeHtml(s.id)}">${escapeHtml(s.id)} · ${escapeHtml(s.ad)} (${escapeHtml(s.ilce)})</option>`
+        )
+        .join("");
+      if (prevSource && settlements.some((s) => s.id === prevSource)) {
+        routeSource.value = prevSource;
+      } else if (settlements.some((s) => s.id === "K06")) {
+        routeSource.value = "K06";
+      }
     }
 
     function updateSummaryStats(allSettlements, allRoads) {
@@ -574,6 +745,11 @@
                 <span><strong>${r.uzunluk_km} km</strong></span>
                 <span>Tip: <strong>${escapeHtml(TYPE_LABELS[r.tip] || r.tip)}</strong></span>
                 <span>Max Rakım: <strong>${r.en_yuksek_rakim_m} m</strong></span>
+                ${
+                  r.ham_skor !== null && r.ham_skor !== undefined
+                    ? `<span class="text-sky-700 font-semibold">Risk: ${r.ham_skor}</span>`
+                    : ""
+                }
               </div>
             </button>
           `;
@@ -650,14 +826,23 @@
           }
         );
 
+        const weatherPopup =
+          r.hava && r.ham_skor !== null && r.ham_skor !== undefined
+            ? `<div class="mt-1 pt-1 border-t border-slate-200 text-[11px] text-slate-600">
+                <div><strong>Risk Skoru: ${r.ham_skor}</strong> (${escapeHtml(r.saat)}) · Manuel: ${escapeHtml(STATUS_LABELS[r.manuel_durum] || r.manuel_durum)}</div>
+                <div>Kar: ${r.hava.kar_cm} cm · Rüzgâr: ${r.hava.ruzgar_kmh} km/s · ${r.hava.sicaklik_c} °C</div>
+              </div>`
+            : "";
+
         polyline.bindPopup(`
-          <div class="text-xs space-y-1 min-w-[190px]">
+          <div class="text-xs space-y-1 min-w-[200px]">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-slate-900">${escapeHtml(r.id)}: ${escapeHtml(r.baslangic_ad)} ↔ ${escapeHtml(r.bitis_ad)}</span>
             </div>
             <div>Durum: ${statusBadge(r.durum)}</div>
             <div class="text-slate-600">${r.uzunluk_km} km · ${escapeHtml(TYPE_LABELS[r.tip] || r.tip)} · Max ${r.en_yuksek_rakim_m} m</div>
             <div class="text-slate-500">Hava Bölgesi: ${escapeHtml(r.hava_bolgesi)}</div>
+            ${weatherPopup}
           </div>
         `);
         polyline.on("click", () => selectRoad(r.id, false));
@@ -695,6 +880,7 @@
       if (durum) params.set("durum", durum);
       if (tip) params.set("tip", tip);
       if (hava) params.set("hava_bolgesi", hava);
+      if (state.riskMode) params.set("saat", formatHour(state.selectedHour));
 
       try {
         const query = params.toString() ? `?${params.toString()}` : "";
@@ -707,13 +893,18 @@
     }
 
     async function refreshBaseData() {
+      const roadUrl = state.riskMode
+        ? `/api/yollar?saat=${encodeURIComponent(formatHour(state.selectedHour))}`
+        : "/api/yollar";
+
       const [allSettlements, allRoads] = await Promise.all([
         fetchJson("/api/yerlesimler"),
-        fetchJson("/api/yollar"),
+        fetchJson(roadUrl),
       ]);
       state.allSettlements = allSettlements;
       state.settlementsById = Object.fromEntries(allSettlements.map((s) => [s.id, s]));
       state.allRoads = allRoads;
+      state.roadsById = Object.fromEntries(allRoads.map((r) => [r.id, r]));
 
       populateFilterOptions(allSettlements, allRoads);
       updateSummaryStats(allSettlements, allRoads);
@@ -798,7 +989,10 @@
       const connectedHtml = detail.bagli_yollar.length
         ? detail.bagli_yollar
             .map(
-              (y) => `
+              (y) => {
+                const liveRoad = state.roadsById[y.id];
+                const effectiveStatus = liveRoad ? liveRoad.durum : y.durum;
+                return `
               <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <button
@@ -809,7 +1003,7 @@
                     ↔ ${escapeHtml(y.komsu_ad)}
                     <span class="text-xs font-normal text-slate-500">(${escapeHtml(y.komsu_ilce)})</span>
                   </button>
-                  ${statusBadge(y.durum)}
+                  ${statusBadge(effectiveStatus)}
                 </div>
                 <div class="flex items-center justify-between text-xs text-slate-600">
                   <span><strong class="font-mono">${escapeHtml(y.id)}</strong> · ${y.uzunluk_km} km · ${escapeHtml(TYPE_LABELS[y.tip] || y.tip)} · ${y.en_yuksek_rakim_m} m</span>
@@ -822,7 +1016,8 @@
                   </button>
                 </div>
               </div>
-            `
+            `;
+              }
             )
             .join("")
         : `<p class="text-xs text-slate-500">Bağlı yol kaydı bulunmuyor.</p>`;
@@ -913,6 +1108,35 @@
             .join("")
         : `<div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 text-center">Henüz durum değişikliği kaydı yok.</div>`;
 
+      const liveRoad = state.roadsById[detail.id];
+      const riskBoxHtml =
+        state.riskMode && liveRoad && liveRoad.etkenler
+          ? `
+          <div class="p-3.5 rounded-xl bg-sky-50/80 border border-sky-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold uppercase tracking-wider text-sky-900">Dinamik Risk (${escapeHtml(liveRoad.saat)})</span>
+              <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white font-bold">Skor: ${liveRoad.ham_skor}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] bg-white rounded-lg p-2 border border-sky-100">
+              <div>Kar: <strong>${liveRoad.hava.kar_cm} cm</strong></div>
+              <div>Rüzgâr: <strong>${liveRoad.hava.ruzgar_kmh} km/s</strong></div>
+              <div>Sıcaklık: <strong>${liveRoad.hava.sicaklik_c} °C</strong></div>
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-700">
+              <span>Tip: +${liveRoad.etkenler.yol_tipi_puani}</span>
+              <span>Kar: +${liveRoad.etkenler.kar_puani}</span>
+              <span>Rüzgâr: +${liveRoad.etkenler.ruzgar_puani}</span>
+              <span>Rakım: +${liveRoad.etkenler.rakim_puani}</span>
+              <span>Buzlanma: +${liveRoad.etkenler.buzlanma_puani}</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-sky-200 text-[11px]">
+              <span>Hesaplanan: ${statusBadge(liveRoad.hesaplanan_durum)}</span>
+              <span>Nihai: ${statusBadge(liveRoad.nihai_durum)}</span>
+            </div>
+          </div>
+        `
+          : "";
+
       document.getElementById("detail-content").innerHTML = `
         <div class="space-y-4">
           <!-- Road Info -->
@@ -926,7 +1150,7 @@
                   <button type="button" onclick="selectSettlement('${escapeHtml(detail.bitis)}', true)" class="text-sky-700 hover:underline">${escapeHtml(detail.bitis_ad)}</button>
                 </div>
               </div>
-              ${statusBadge(detail.durum)}
+              ${statusBadge(liveRoad ? liveRoad.durum : detail.durum)}
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
@@ -948,6 +1172,8 @@
               </div>
             </div>
           </div>
+
+          ${riskBoxHtml}
 
           <!-- Status Update Form -->
           <form onsubmit="submitRoadStatusUpdate(event, '${escapeHtml(detail.id)}')" class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-3">
@@ -1041,8 +1267,167 @@
       }
     }
 
+    function clearRouteHighlight() {
+      state.activeRoute = null;
+      if (state.routeLayer) state.routeLayer.clearLayers();
+      const box = document.getElementById("route-result");
+      if (box) {
+        box.innerHTML = `
+          <div class="text-center text-xs text-slate-500 py-8 leading-relaxed">
+            Bir başlangıç yerleşimi ve araç tipi seçerek en yakın hastaneye en düşük maliyetli rotayı hesaplayın.
+          </div>
+        `;
+      }
+    }
+
+    function renderRouteOnMap(routeData, zoomToRoute = true) {
+      if (!state.routeLayer || !state.map) return;
+      state.routeLayer.clearLayers();
+
+      if (routeData.durum !== "BULUNDU" || !routeData.yerlesimler.length) {
+        return;
+      }
+
+      const latlngs = routeData.yerlesimler.map((n) => [n.lat, n.lon]);
+      if (latlngs.length >= 2) {
+        L.polyline(latlngs, {
+          color: "#0284c7",
+          weight: 9,
+          opacity: 0.4,
+        }).addTo(state.routeLayer);
+
+        L.polyline(latlngs, {
+          color: "#38bdf8",
+          weight: 4.5,
+          opacity: 0.95,
+          dashArray: "8, 6",
+        }).addTo(state.routeLayer);
+      }
+
+      routeData.yerlesimler.forEach((node, idx) => {
+        const isStart = idx === 0;
+        const isEnd = idx === routeData.yerlesimler.length - 1;
+        if (!isStart && !isEnd) return;
+        L.circleMarker([node.lat, node.lon], {
+          radius: isEnd ? 14 : 11,
+          color: isEnd ? "#059669" : "#0284c7",
+          weight: 3,
+          fillColor: "#ffffff",
+          fillOpacity: 0.25,
+        }).addTo(state.routeLayer);
+      });
+
+      if (zoomToRoute) {
+        const bounds = L.latLngBounds(latlngs);
+        state.map.fitBounds(bounds.pad(0.28), { maxZoom: 12, animate: true });
+      }
+    }
+
+    function renderRouteResult(data) {
+      const container = document.getElementById("route-result");
+      if (data.durum === "ULAŞILAMAZ") {
+        container.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-600 text-white">ULAŞILAMAZ</span>
+              <span class="text-xs font-mono text-red-700">${escapeHtml(data.arac.toUpperCase())}${data.saat ? ` · ${escapeHtml(data.saat)}` : ""}</span>
+            </div>
+            <p class="text-xs text-red-800 leading-relaxed">${escapeHtml(data.aciklama)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const nodesHtml = data.yerlesimler
+        .map((n, idx) => {
+          const arrow = idx < data.yerlesimler.length - 1 ? `<span class="text-slate-400 mx-1">→</span>` : "";
+          return `<span class="inline-flex items-center font-medium text-slate-800">${escapeHtml(n.ad)} <span class="text-[10px] font-mono text-slate-400 ml-0.5">(${escapeHtml(n.id)})</span></span>${arrow}`;
+        })
+        .join("");
+
+      const stepsHtml = data.yollar.length
+        ? data.yollar
+            .map(
+              (step) => `
+              <button
+                type="button"
+                onclick="selectRoad('${escapeHtml(step.id)}', true)"
+                class="w-full text-left p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition text-xs space-y-1"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-slate-900">${escapeHtml(step.id)}: ${escapeHtml(step.baslangic_ad)} → ${escapeHtml(step.bitis_ad)}</span>
+                  ${statusBadge(step.durum)}
+                </div>
+                <div class="text-slate-600 flex items-center justify-between">
+                  <span>${step.uzunluk_km} km · ${escapeHtml(TYPE_LABELS[step.tip] || step.tip)}</span>
+                  <span>Maliyet: <strong>${step.maliyet}</strong></span>
+                </div>
+              </button>
+            `
+            )
+            .join("")
+        : `<div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2">Kaynak yerleşimde zaten hastane bulunmaktadır.</div>`;
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">BULUNDU</span>
+              <span class="text-xs font-mono text-sky-800">${escapeHtml(data.arac.toUpperCase())}${data.saat ? ` · ${escapeHtml(data.saat)}` : ""}</span>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500">En Yakın Hastane</div>
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(data.hastane.ad)} <span class="font-mono text-xs text-slate-500">(${escapeHtml(data.hastane.id)})</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-sky-200 text-xs">
+              <div>
+                <span class="text-slate-500 block">Toplam Maliyet</span>
+                <span class="font-bold text-sky-900 text-sm">${data.maliyet}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Toplam Mesafe</span>
+                <span class="font-bold text-slate-900 text-sm">${data.toplam_km} km</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Güzergâh</div>
+            <div class="flex flex-wrap items-center gap-y-1">${nodesHtml}</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kullanılan Yollar (${data.yollar.length})</div>
+            ${stepsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    async function findRoute(event, zoomToRoute = true) {
+      if (event) event.preventDefault();
+      const kaynak = document.getElementById("route-source").value;
+      const arac = document.getElementById("route-vehicle").value;
+      if (!kaynak) return;
+
+      const params = new URLSearchParams({ kaynak, arac });
+      if (state.riskMode) {
+        params.set("saat", formatHour(state.selectedHour));
+      }
+
+      try {
+        const data = await fetchJson(`/api/rota?${params.toString()}`);
+        state.activeRoute = data;
+        renderRouteResult(data);
+        renderRouteOnMap(data, zoomToRoute);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
     async function bootstrap() {
       initMap();
+      initHourControls();
       try {
         await refreshBaseData();
         await Promise.all([loadSettlements(), loadRoads()]);

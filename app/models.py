@@ -5,6 +5,24 @@ VALID_ROAD_STATUSES = ("acik", "riskli", "kapali")
 VALID_ROAD_TYPES = ("asfalt", "stabilize", "toprak")
 VALID_SETTLEMENT_SORT_FIELDS = ("rakim_m", "nufus", "ad", "id")
 VALID_SORT_ORDERS = ("asc", "desc")
+VALID_VEHICLE_TYPES = ("standart", "4x4")
+
+
+class HavaKaydiOut(BaseModel):
+    ilce: str
+    zaman: str
+    saat: str
+    kar_cm: float
+    ruzgar_kmh: float
+    sicaklik_c: float
+
+
+class RiskEtkenleriOut(BaseModel):
+    yol_tipi_puani: int
+    kar_puani: int
+    ruzgar_puani: int
+    rakim_puani: int
+    buzlanma_puani: int
 
 
 class YerlesimOut(BaseModel):
@@ -60,6 +78,33 @@ class YolOut(BaseModel):
     en_yuksek_rakim_m: int
     durum: str
     hava_bolgesi: str
+    saat: Optional[str] = None
+    ham_skor: Optional[int] = None
+    etkenler: Optional[RiskEtkenleriOut] = None
+    hesaplanan_durum: Optional[str] = None
+    manuel_durum: Optional[str] = None
+    nihai_durum: Optional[str] = None
+    hava: Optional[HavaKaydiOut] = None
+
+
+class YolRiskOut(BaseModel):
+    id: str
+    baslangic: str
+    bitis: str
+    baslangic_ad: str
+    bitis_ad: str
+    uzunluk_km: float
+    tip: str
+    en_yuksek_rakim_m: int
+    durum: str
+    hava_bolgesi: str
+    saat: str
+    ham_skor: int
+    etkenler: RiskEtkenleriOut
+    hesaplanan_durum: str
+    manuel_durum: str
+    nihai_durum: str
+    hava: HavaKaydiOut
 
 
 class YolDetayOut(YolOut):
@@ -79,3 +124,39 @@ class YolDurumGuncelleIn(BaseModel):
 class YolDurumGuncelleOut(BaseModel):
     yol: YolDetayOut
     gecmis_kaydi: YolGecmisiOut
+
+
+class RotaHedefOut(BaseModel):
+    id: str
+    ad: str
+    ilce: str
+    lat: float
+    lon: float
+
+
+class RotaYolAdimiOut(BaseModel):
+    id: str
+    baslangic: str
+    bitis: str
+    baslangic_ad: str
+    bitis_ad: str
+    uzunluk_km: float
+    tip: str
+    durum: str
+    hava_bolgesi: str
+    ham_skor: Optional[int] = None
+    maliyet: float
+
+
+class RotaSonucOut(BaseModel):
+    durum: Literal["BULUNDU", "ULAŞILAMAZ"]
+    kaynak: YerlesimOut
+    arac: str
+    saat: Optional[str] = None
+    hastane: Optional[RotaHedefOut] = None
+    maliyet: Optional[float] = None
+    toplam_km: Optional[float] = None
+    yol_idleri: list[str]
+    yollar: list[RotaYolAdimiOut]
+    yerlesimler: list[YerlesimOut]
+    aciklama: str
