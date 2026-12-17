@@ -160,3 +160,12 @@ class RotaSonucOut(BaseModel):
     yollar: list[RotaYolAdimiOut]
     yerlesimler: list[YerlesimOut]
     aciklama: str
+
+
+class HealthOut(BaseModel):
+    status: Literal["ok"] = "ok"
+    service: str
+
+
+class AjanSoruIn(BaseModel):
+    soru: str = Field(..., min_length=1, description="Doğal dilde Türkçe ulaşım sorusu")
