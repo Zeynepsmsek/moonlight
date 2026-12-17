@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kış Kalkanı — Bitlis Kış Ulaşım ve Karar Destek Sistemi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <style>
+    html, body {
+      height: 100%;
+    }
+    #map {
+      min-height: 420px;
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex flex-col lg:h-screen lg:overflow-hidden">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 px-4 py-3 shrink-0">
+    <div class="max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-bold text-lg">
+          ❄
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Kış Kalkanı
+            <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              Modül 1 · Temel Sistem
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">Bitlis İli Kış Ulaşım Ağı ve Yol Durumu Karar Destek Sistemi</p>
+        </div>
+      </div>
+
+      <!-- Summary Status Counters -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1.5">
+          <span class="text-slate-400">Yerleşim:</span>
+          <span id="stat-yerlesim" class="font-semibold text-white">—</span>
+        </div>
+        <button
+          type="button"
+          onclick="quickFilterRoadStatus('acik')"
+          class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5 transition"
+          title="Açık yolları filtrele"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Açık:</span>
+          <span id="stat-acik" class="font-bold">0</span>
+        </button>
+        <button
+          type="button"
+          onclick="quickFilterRoadStatus('riskli')"
+          class="px-2.5 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 flex items-center gap-1.5 transition"
+          title="Riskli yolları filtrele"
+        >
+          <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+          <span>Riskli:</span>
+          <span id="stat-riskli" class="font-bold">0</span>
+        </button>
+        <button
+          type="button"
+          onclick="quickFilterRoadStatus('kapali')"
+          class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 flex items-center gap-1.5 transition"
+          title="Kapalı yolları filtrele"
+        >
+          <span class="w-2 h-2 rounded-full bg-red-400"></span>
+          <span>Kapalı:</span>
+          <span id="stat-kapali" class="font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 min-h-0 max-w-[1920px] w-full mx-auto">
+    <!-- Left Sidebar: Lists & Filters -->
+    <section class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[420px] lg:min-h-0 overflow-hidden">
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1 gap-1 shrink-0">
+        <button
+          id="tab-btn-yerlesimler"
+          type="button"
+          onclick="switchTab('yerlesimler')"
+          class="py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+        >
+          Yerleşimler (<span id="count-yerlesimler">0</span>)
+        </button>
+        <button
+          id="tab-btn-yollar"
+          type="button"
+          onclick="switchTab('yollar')"
+          class="py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          Yollar (<span id="count-yollar">0</span>)
+        </button>
+      </div>
+
+      <!-- Settlements Tab -->
+      <div id="tab-yerlesimler" class="flex-1 flex flex-col min-h-0">
+        <div class="p-3 border-b border-slate-100 space-y-2 bg-slate-50/50 shrink-0">
+          <div>
+            <label for="filter-ilce" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              İlçe Filtresi
+            </label>
+            <select
+              id="filter-ilce"
+              onchange="loadSettlements()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+            >
+              <option value="">Tüm İlçeler</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="sort-by" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Sıralama
+              </label>
+              <select
+                id="sort-by"
+                onchange="loadSettlements()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="">Varsayılan (Tür)</option>
+                <option value="rakim_m">Rakım (m)</option>
+                <option value="nufus">Nüfus</option>
+                <option value="ad">İsim (A-Z)</option>
+              </select>
+            </div>
+            <div>
+              <label for="sort-order" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Yön
+              </label>
+              <select
+                id="sort-order"
+                onchange="loadSettlements()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="asc">Artan (↑)</option>
+                <option value="desc">Azalan (↓)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="settlement-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+      </div>
+
+      <!-- Roads Tab -->
+      <div id="tab-yollar" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="p-3 border-b border-slate-100 space-y-2 bg-slate-50/50 shrink-0">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="filter-durum" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Durum
+              </label>
+              <select
+                id="filter-durum"
+                onchange="loadRoads()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="">Tümü</option>
+                <option value="acik">Açık</option>
+                <option value="riskli">Riskli</option>
+                <option value="kapali">Kapalı</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-tip" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Yol Tipi
+              </label>
+              <select
+                id="filter-tip"
+                onchange="loadRoads()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="">Tümü</option>
+                <option value="asfalt">Asfalt</option>
+                <option value="stabilize">Stabilize</option>
+                <option value="toprak">Toprak</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-end gap-2">
+            <div class="flex-1">
+              <label for="filter-hava" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Hava Bölgesi
+              </label>
+              <select
+                id="filter-hava"
+                onchange="loadRoads()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="">Tüm Bölgeler</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              onclick="resetRoadFilters()"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-700 transition"
+            >
+              Sıfırla
+            </button>
+          </div>
+        </div>
+        <div id="road-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- Center Map Panel -->
+    <section class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm relative overflow-hidden min-h-[420px] lg:min-h-0">
+      <div id="map"></div>
+
+      <!-- Top-Right Map Control -->
+      <div class="absolute top-3 right-3 z-[400] flex flex-col gap-2">
+        <button
+          type="button"
+          onclick="fitMapToAll()"
+          class="bg-white/95 hover:bg-white text-slate-800 border border-slate-300 shadow-md rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+        >
+          Tüm İli Göster
+        </button>
+      </div>
+
+      <!-- Bottom-Left Map Legend -->
+      <div class="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-slate-200 shadow-md rounded-xl p-3 text-xs space-y-2 max-w-[260px]">
+        <div class="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Harita Göstergesi</div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold border-2 border-white shadow">H</span>
+            <span>İlçe Merkezi / Hastane</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-3.5 h-3.5 mx-0.5 rounded-full bg-sky-500 border-2 border-white shadow"></span>
+            <span>Köy Yerleşimi</span>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-1.5 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-5 h-1 rounded bg-green-600"></span>
+            <span>Açık Yol</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-5 h-1 rounded bg-orange-500"></span>
+            <span>Riskli Yol</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-5 h-1 rounded bg-red-600"></span>
+            <span>Kapalı Yol</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Detail Panel -->
+    <section class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[380px] lg:min-h-0 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+        <h2 id="detail-title" class="text-sm font-bold text-slate-800">Detay ve İşlem Paneli</h2>
+        <button
+          id="detail-close-btn"
+          type="button"
+          onclick="clearSelection()"
+          class="hidden text-xs text-slate-500 hover:text-slate-800 font-medium"
+        >
+          Temizle
+        </button>
+      </div>
+
+      <div id="detail-content" class="flex-1 overflow-y-auto custom-scroll p-4">
+        <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 py-8 px-3">
+          <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">🗺️</div>
+          <p class="text-sm font-semibold text-slate-700">Yerleşim veya Yol Seçin</p>
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            Haritadaki bir yerleşim noktasına veya yol çizgisine ya da sol listedeki herhangi bir kayda tıklayarak
+            bağlı yolları, komşu yerleşimleri ve yol durum geçmişini görüntüleyebilirsiniz.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-4 right-4 z-[1000] hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium border transition-all"
+  ></div>
+
+  <script>
+    const ROAD_COLORS = {
+      acik: "#16a34a",
+      riskli: "#f97316",
+      kapali: "#dc2626",
+    };
+
+    const STATUS_LABELS = {
+      acik: "Açık",
+      riskli: "Riskli",
+      kapali: "Kapalı",
+    };
+
+    const STATUS_BADGE_CLASSES = {
+      acik: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      riskli: "bg-orange-100 text-orange-800 border-orange-200",
+      kapali: "bg-red-100 text-red-800 border-red-200",
+    };
+
+    const TYPE_LABELS = {
+      asfalt: "Asfalt",
+      stabilize: "Stabilize",
+      toprak: "Toprak",
+    };
+
+    const state = {
+      allSettlements: [],
+      settlementsById: {},
+      filteredSettlements: [],
+      allRoads: [],
+      filteredRoads: [],
+      activeTab: "yerlesimler",
+      selectedType: null, // "settlement" | "road" | null
+      selectedId: null,
+      map: null,
+      roadLayer: null,
+      markerLayer: null,
+      markersById: {},
+      polylinesById: {},
+    };
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return "";
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.className =
+        "fixed bottom-4 right-4 z-[1000] max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium border " +
+        (isError
+          ? "bg-red-50 text-red-800 border-red-300"
+          : "bg-emerald-50 text-emerald-800 border-emerald-300");
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 3600);
+    }
+
+    function formatTimestamp(isoString) {
+      if (!isoString) return "—";
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return isoString;
+      return d.toLocaleString("tr-TR", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    }
+
+    function statusBadge(durum) {
+      const cls = STATUS_BADGE_CLASSES[durum] || "bg-slate-100 text-slate-700 border-slate-200";
+      const label = STATUS_LABELS[durum] || durum;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function initMap() {
+      state.map = L.map("map", { zoomControl: true }).setView([38.52, 42.3], 9);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(state.map);
+
+      state.roadLayer = L.layerGroup().addTo(state.map);
+      state.markerLayer = L.layerGroup().addTo(state.map);
+    }
+
+    function fitMapToAll() {
+      if (!state.allSettlements.length || !state.map) return;
+      const bounds = L.latLngBounds(state.allSettlements.map((s) => [s.lat, s.lon]));
+      state.map.fitBounds(bounds.pad(0.12));
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const isSettlements = tab === "yerlesimler";
+
+      document.getElementById("tab-yerlesimler").classList.toggle("hidden", !isSettlements);
+      document.getElementById("tab-yollar").classList.toggle("hidden", isSettlements);
+
+      const sBtn = document.getElementById("tab-btn-yerlesimler");
+      const rBtn = document.getElementById("tab-btn-yollar");
+
+      if (isSettlements) {
+        sBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm";
+        rBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      } else {
+        rBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm";
+        sBtn.className = "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      }
+    }
+
+    function quickFilterRoadStatus(durum) {
+      switchTab("yollar");
+      const select = document.getElementById("filter-durum");
+      select.value = select.value === durum ? "" : durum;
+      loadRoads();
+    }
+
+    function resetRoadFilters() {
+      document.getElementById("filter-durum").value = "";
+      document.getElementById("filter-tip").value = "";
+      document.getElementById("filter-hava").value = "";
+      loadRoads();
+    }
+
+    async function fetchJson(url, options) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `İstek başarısız (HTTP ${res.status})`);
+      }
+      return data;
+    }
+
+    function populateFilterOptions(settlements, roads) {
+      const ilceSelect = document.getElementById("filter-ilce");
+      const prevIlce = ilceSelect.value;
+      const ilceler = [...new Set(settlements.map((s) => s.ilce))].sort((a, b) => a.localeCompare(b, "tr"));
+      ilceSelect.innerHTML = `<option value="">Tüm İlçeler</option>` +
+        ilceler.map((i) => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join("");
+      ilceSelect.value = prevIlce;
+
+      const havaSelect = document.getElementById("filter-hava");
+      const prevHava = havaSelect.value;
+      const bolgeler = [...new Set(roads.map((r) => r.hava_bolgesi))].sort((a, b) => a.localeCompare(b, "tr"));
+      havaSelect.innerHTML = `<option value="">Tüm Bölgeler</option>` +
+        bolgeler.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join("");
+      havaSelect.value = prevHava;
+    }
+
+    function updateSummaryStats(allSettlements, allRoads) {
+      const merkezCount = allSettlements.filter((s) => s.tur === "merkez").length;
+      const koyCount = allSettlements.filter((s) => s.tur === "koy").length;
+      document.getElementById("stat-yerlesim").textContent =
+        `${allSettlements.length} (${merkezCount} Merkez, ${koyCount} Köy)`;
+
+      const counts = { acik: 0, riskli: 0, kapali: 0 };
+      allRoads.forEach((r) => {
+        if (counts[r.durum] !== undefined) counts[r.durum] += 1;
+      });
+      document.getElementById("stat-acik").textContent = counts.acik;
+      document.getElementById("stat-riskli").textContent = counts.riskli;
+      document.getElementById("stat-kapali").textContent = counts.kapali;
+    }
+
+    function renderSettlementList() {
+      const container = document.getElementById("settlement-list");
+      document.getElementById("count-yerlesimler").textContent = state.filteredSettlements.length;
+
+      if (!state.filteredSettlements.length) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">Filtreye uygun yerleşim bulunamadı.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.filteredSettlements
+        .map((s) => {
+          const isSelected = state.selectedType === "settlement" && state.selectedId === s.id;
+          const isMerkez = s.tur === "merkez";
+          return `
+            <button
+              type="button"
+              onclick="selectSettlement('${escapeHtml(s.id)}', true)"
+              class="w-full text-left p-2.5 rounded-xl border transition ${
+                isSelected
+                  ? "bg-sky-50 border-sky-400 ring-1 ring-sky-400"
+                  : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+              }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-semibold text-sm text-slate-900">${escapeHtml(s.ad)}</span>
+                    <span class="text-[10px] font-mono text-slate-400">${escapeHtml(s.id)}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.ilce)} İlçesi</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                  isMerkez
+                    ? "bg-indigo-100 text-indigo-800 border border-indigo-200"
+                    : "bg-slate-100 text-slate-700 border border-slate-200"
+                }">
+                  ${isMerkez ? (s.hastane ? "Merkez · Hastane" : "İlçe Merkezi") : "Köy"}
+                </span>
+              </div>
+              <div class="mt-2 flex items-center gap-3 text-xs text-slate-600">
+                <span>Rakım: <strong>${s.rakim_m} m</strong></span>
+                <span>Nüfus: <strong>${s.nufus !== null ? s.nufus.toLocaleString("tr-TR") : "—"}</strong></span>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function renderRoadList() {
+      const container = document.getElementById("road-list");
+      document.getElementById("count-yollar").textContent = state.filteredRoads.length;
+
+      if (!state.filteredRoads.length) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">Filtreye uygun yol bulunamadı.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.filteredRoads
+        .map((r) => {
+          const isSelected = state.selectedType === "road" && state.selectedId === r.id;
+          return `
+            <button
+              type="button"
+              onclick="selectRoad('${escapeHtml(r.id)}', true)"
+              class="w-full text-left p-2.5 rounded-xl border transition ${
+                isSelected
+                  ? "bg-sky-50 border-sky-400 ring-1 ring-sky-400"
+                  : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+              }"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-mono text-slate-400">${escapeHtml(r.id)} · ${escapeHtml(r.hava_bolgesi)}</div>
+                  <div class="font-semibold text-sm text-slate-900 mt-0.5">
+                    ${escapeHtml(r.baslangic_ad)} ↔ ${escapeHtml(r.bitis_ad)}
+                  </div>
+                </div>
+                ${statusBadge(r.durum)}
+              </div>
+              <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                <span><strong>${r.uzunluk_km} km</strong></span>
+                <span>Tip: <strong>${escapeHtml(TYPE_LABELS[r.tip] || r.tip)}</strong></span>
+                <span>Max Rakım: <strong>${r.en_yuksek_rakim_m} m</strong></span>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMapMarkers() {
+      state.markerLayer.clearLayers();
+      state.markersById = {};
+
+      const highlightedIds = new Set(state.filteredSettlements.map((s) => s.id));
+
+      state.allSettlements.forEach((s) => {
+        const isMerkez = s.tur === "merkez";
+        const isHighlighted = highlightedIds.has(s.id);
+        const isSelected = state.selectedType === "settlement" && state.selectedId === s.id;
+
+        const size = isMerkez ? (isSelected ? 30 : 24) : (isSelected ? 18 : 14);
+        const opacityClass = isHighlighted ? "opacity-100" : "opacity-40";
+        const ringClass = isSelected ? "ring-4 ring-sky-400/70" : "";
+
+        const iconHtml = isMerkez
+          ? `<div class="flex items-center justify-center rounded-full bg-indigo-600 text-white font-bold border-2 border-white shadow-md ${opacityClass} ${ringClass}" style="width:${size}px;height:${size}px;font-size:11px;">${s.hastane ? "H" : "M"}</div>`
+          : `<div class="rounded-full bg-sky-500 border-2 border-white shadow ${opacityClass} ${ringClass}" style="width:${size}px;height:${size}px;"></div>`;
+
+        const icon = L.divIcon({
+          className: "",
+          html: iconHtml,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        });
+
+        const marker = L.marker([s.lat, s.lon], { icon, zIndexOffset: isMerkez ? 500 : 100 });
+        marker.bindPopup(`
+          <div class="text-xs space-y-1 min-w-[170px]">
+            <div class="font-bold text-sm text-slate-900">${escapeHtml(s.ad)} <span class="text-slate-400 font-mono text-xs">(${escapeHtml(s.id)})</span></div>
+            <div class="text-slate-600">${escapeHtml(s.ilce)} · ${isMerkez ? "İlçe Merkezi" : "Köy"}${s.hastane ? " · Hastane" : ""}</div>
+            <div>Rakım: <strong>${s.rakim_m} m</strong>${s.nufus !== null ? ` · Nüfus: <strong>${s.nufus}</strong>` : ""}</div>
+          </div>
+        `);
+        marker.on("click", () => selectSettlement(s.id, false));
+        marker.addTo(state.markerLayer);
+        state.markersById[s.id] = marker;
+      });
+    }
+
+    function renderMapRoads() {
+      state.roadLayer.clearLayers();
+      state.polylinesById = {};
+
+      const visibleRoadIds = new Set(state.filteredRoads.map((r) => r.id));
+
+      state.allRoads.forEach((r) => {
+        const start = state.settlementsById[r.baslangic];
+        const end = state.settlementsById[r.bitis];
+        if (!start || !end) return;
+
+        const isVisible = visibleRoadIds.has(r.id);
+        const isSelected = state.selectedType === "road" && state.selectedId === r.id;
+        const color = ROAD_COLORS[r.durum] || "#64748b";
+        const baseWeight = r.tip === "asfalt" ? 5 : r.tip === "stabilize" ? 4 : 3.5;
+
+        const polyline = L.polyline(
+          [
+            [start.lat, start.lon],
+            [end.lat, end.lon],
+          ],
+          {
+            color,
+            weight: isSelected ? baseWeight + 3 : baseWeight,
+            opacity: isVisible ? (isSelected ? 1 : 0.88) : 0.16,
+            dashArray: r.tip === "toprak" ? "6, 6" : null,
+          }
+        );
+
+        polyline.bindPopup(`
+          <div class="text-xs space-y-1 min-w-[190px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">${escapeHtml(r.id)}: ${escapeHtml(r.baslangic_ad)} ↔ ${escapeHtml(r.bitis_ad)}</span>
+            </div>
+            <div>Durum: ${statusBadge(r.durum)}</div>
+            <div class="text-slate-600">${r.uzunluk_km} km · ${escapeHtml(TYPE_LABELS[r.tip] || r.tip)} · Max ${r.en_yuksek_rakim_m} m</div>
+            <div class="text-slate-500">Hava Bölgesi: ${escapeHtml(r.hava_bolgesi)}</div>
+          </div>
+        `);
+        polyline.on("click", () => selectRoad(r.id, false));
+        polyline.addTo(state.roadLayer);
+        state.polylinesById[r.id] = polyline;
+      });
+    }
+
+    async function loadSettlements() {
+      const ilce = document.getElementById("filter-ilce").value;
+      const sortBy = document.getElementById("sort-by").value;
+      const order = document.getElementById("sort-order").value;
+
+      const params = new URLSearchParams();
+      if (ilce) params.set("ilce", ilce);
+      if (sortBy) params.set("sort_by", sortBy);
+      if (order) params.set("order", order);
+
+      try {
+        const query = params.toString() ? `?${params.toString()}` : "";
+        state.filteredSettlements = await fetchJson(`/api/yerlesimler${query}`);
+        renderSettlementList();
+        renderMapMarkers();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadRoads() {
+      const durum = document.getElementById("filter-durum").value;
+      const tip = document.getElementById("filter-tip").value;
+      const hava = document.getElementById("filter-hava").value;
+
+      const params = new URLSearchParams();
+      if (durum) params.set("durum", durum);
+      if (tip) params.set("tip", tip);
+      if (hava) params.set("hava_bolgesi", hava);
+
+      try {
+        const query = params.toString() ? `?${params.toString()}` : "";
+        state.filteredRoads = await fetchJson(`/api/yollar${query}`);
+        renderRoadList();
+        renderMapRoads();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function refreshBaseData() {
+      const [allSettlements, allRoads] = await Promise.all([
+        fetchJson("/api/yerlesimler"),
+        fetchJson("/api/yollar"),
+      ]);
+      state.allSettlements = allSettlements;
+      state.settlementsById = Object.fromEntries(allSettlements.map((s) => [s.id, s]));
+      state.allRoads = allRoads;
+
+      populateFilterOptions(allSettlements, allRoads);
+      updateSummaryStats(allSettlements, allRoads);
+    }
+
+    async function selectSettlement(id, panMap = true) {
+      try {
+        const detail = await fetchJson(`/api/yerlesimler/${encodeURIComponent(id)}`);
+        state.selectedType = "settlement";
+        state.selectedId = id;
+
+        renderSettlementList();
+        renderRoadList();
+        renderMapMarkers();
+        renderMapRoads();
+
+        if (panMap && state.map) {
+          state.map.setView([detail.lat, detail.lon], Math.max(state.map.getZoom(), 11), { animate: true });
+        }
+        const marker = state.markersById[id];
+        if (marker) marker.openPopup();
+
+        renderSettlementDetail(detail);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function selectRoad(id, panMap = true) {
+      try {
+        const detail = await fetchJson(`/api/yollar/${encodeURIComponent(id)}`);
+        state.selectedType = "road";
+        state.selectedId = id;
+
+        renderSettlementList();
+        renderRoadList();
+        renderMapMarkers();
+        renderMapRoads();
+
+        if (panMap && state.map) {
+          const bounds = L.latLngBounds(
+            [detail.baslangic_lat, detail.baslangic_lon],
+            [detail.bitis_lat, detail.bitis_lon]
+          );
+          state.map.fitBounds(bounds.pad(0.35), { maxZoom: 12, animate: true });
+        }
+        const poly = state.polylinesById[id];
+        if (poly) poly.openPopup();
+
+        renderRoadDetail(detail);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function clearSelection() {
+      state.selectedType = null;
+      state.selectedId = null;
+      document.getElementById("detail-title").textContent = "Detay ve İşlem Paneli";
+      document.getElementById("detail-close-btn").classList.add("hidden");
+      document.getElementById("detail-content").innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 py-8 px-3">
+          <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-2xl mb-3">🗺️</div>
+          <p class="text-sm font-semibold text-slate-700">Yerleşim veya Yol Seçin</p>
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            Haritadaki bir yerleşim noktasına veya yol çizgisine ya da sol listedeki herhangi bir kayda tıklayarak
+            bağlı yolları, komşu yerleşimleri ve yol durum geçmişini görüntüleyebilirsiniz.
+          </p>
+        </div>
+      `;
+      renderSettlementList();
+      renderRoadList();
+      renderMapMarkers();
+      renderMapRoads();
+    }
+
+    function renderSettlementDetail(detail) {
+      document.getElementById("detail-title").textContent = `Yerleşim · ${detail.ad}`;
+      document.getElementById("detail-close-btn").classList.remove("hidden");
+
+      const isMerkez = detail.tur === "merkez";
+      const connectedHtml = detail.bagli_yollar.length
+        ? detail.bagli_yollar
+            .map(
+              (y) => `
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onclick="selectSettlement('${escapeHtml(y.komsu_id)}', true)"
+                    class="text-left text-sm font-semibold text-sky-700 hover:text-sky-900 hover:underline"
+                  >
+                    ↔ ${escapeHtml(y.komsu_ad)}
+                    <span class="text-xs font-normal text-slate-500">(${escapeHtml(y.komsu_ilce)})</span>
+                  </button>
+                  ${statusBadge(y.durum)}
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-600">
+                  <span><strong class="font-mono">${escapeHtml(y.id)}</strong> · ${y.uzunluk_km} km · ${escapeHtml(TYPE_LABELS[y.tip] || y.tip)} · ${y.en_yuksek_rakim_m} m</span>
+                  <button
+                    type="button"
+                    onclick="selectRoad('${escapeHtml(y.id)}', true)"
+                    class="text-sky-700 hover:text-sky-900 font-semibold"
+                  >
+                    Yolu Yönet →
+                  </button>
+                </div>
+              </div>
+            `
+            )
+            .join("")
+        : `<p class="text-xs text-slate-500">Bağlı yol kaydı bulunmuyor.</p>`;
+
+      document.getElementById("detail-content").innerHTML = `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-mono text-slate-400">Kod: ${escapeHtml(detail.id)}</div>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(detail.ad)}</h3>
+                <p class="text-xs text-slate-600">${escapeHtml(detail.ilce)} İlçesi</p>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${
+                  isMerkez ? "bg-indigo-100 text-indigo-800" : "bg-slate-200 text-slate-700"
+                }">
+                  ${isMerkez ? "İlçe Merkezi" : "Köy"}
+                </span>
+                ${
+                  detail.hastane
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Hastane Mevcut</span>`
+                    : ""
+                }
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
+              <div>
+                <span class="text-slate-500 block">Rakım</span>
+                <span class="font-bold text-slate-900">${detail.rakim_m} m</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Nüfus</span>
+                <span class="font-bold text-slate-900">${detail.nufus !== null ? detail.nufus.toLocaleString("tr-TR") : "—"}</span>
+              </div>
+              <div class="col-span-2">
+                <span class="text-slate-500 block">Koordinatlar</span>
+                <span class="font-mono text-slate-800">${detail.lat.toFixed(4)}, ${detail.lon.toFixed(4)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Bağlı Yollar ve Komşular (${detail.komsu_yerlesimler.length})
+              </h4>
+            </div>
+            <div class="space-y-2">
+              ${connectedHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoadDetail(detail) {
+      document.getElementById("detail-title").textContent = `Yol · ${detail.id}`;
+      document.getElementById("detail-close-btn").classList.remove("hidden");
+
+      const historyHtml = detail.gecmis.length
+        ? detail.gecmis
+            .map(
+              (h) => `
+              <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5">
+                    ${statusBadge(h.eski_durum)}
+                    <span class="text-slate-400 font-bold">→</span>
+                    ${statusBadge(h.yeni_durum)}
+                  </div>
+                  <span class="text-[11px] text-slate-500" title="${escapeHtml(h.zaman)}">
+                    ${escapeHtml(formatTimestamp(h.zaman))}
+                  </span>
+                </div>
+                <div class="text-slate-700">
+                  <span class="font-semibold">${escapeHtml(h.kim)}</span>
+                </div>
+                ${
+                  h.gerekce
+                    ? `<p class="text-slate-600 bg-white rounded-lg px-2 py-1.5 border border-slate-200">${escapeHtml(h.gerekce)}</p>`
+                    : `<p class="text-slate-400 italic">Gerekçe girilmedi.</p>`
+                }
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 text-center">Henüz durum değişikliği kaydı yok.</div>`;
+
+      document.getElementById("detail-content").innerHTML = `
+        <div class="space-y-4">
+          <!-- Road Info -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-mono text-slate-400">Yol Kodu: ${escapeHtml(detail.id)}</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5">
+                  <button type="button" onclick="selectSettlement('${escapeHtml(detail.baslangic)}', true)" class="text-sky-700 hover:underline">${escapeHtml(detail.baslangic_ad)}</button>
+                  <span class="text-slate-400 mx-1">↔</span>
+                  <button type="button" onclick="selectSettlement('${escapeHtml(detail.bitis)}', true)" class="text-sky-700 hover:underline">${escapeHtml(detail.bitis_ad)}</button>
+                </div>
+              </div>
+              ${statusBadge(detail.durum)}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
+              <div>
+                <span class="text-slate-500 block">Uzunluk</span>
+                <span class="font-bold text-slate-900">${detail.uzunluk_km} km</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Yol Tipi</span>
+                <span class="font-bold text-slate-900">${escapeHtml(TYPE_LABELS[detail.tip] || detail.tip)}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">En Yüksek Rakım</span>
+                <span class="font-bold text-slate-900">${detail.en_yuksek_rakim_m} m</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Hava Bölgesi</span>
+                <span class="font-bold text-slate-900">${escapeHtml(detail.hava_bolgesi)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Update Form -->
+          <form onsubmit="submitRoadStatusUpdate(event, '${escapeHtml(detail.id)}')" class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Yol Durumunu Güncelle</h4>
+
+            <div>
+              <label for="update-durum" class="block text-xs font-medium text-slate-700 mb-1">Yeni Durum</label>
+              <select
+                id="update-durum"
+                name="durum"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="acik" ${detail.durum === "acik" ? "selected" : ""}>Açık (acik)</option>
+                <option value="riskli" ${detail.durum === "riskli" ? "selected" : ""}>Riskli (riskli)</option>
+                <option value="kapali" ${detail.durum === "kapali" ? "selected" : ""}>Kapalı (kapali)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="update-kim" class="block text-xs font-medium text-slate-700 mb-1">Değiştiren Kişi / Birim</label>
+              <input
+                id="update-kim"
+                name="kim"
+                type="text"
+                required
+                placeholder="Örn: Karayolları 11. Bölge Nöbetçisi"
+                value="Operatör"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
+
+            <div>
+              <label for="update-gerekce" class="block text-xs font-medium text-slate-700 mb-1">Gerekçe</label>
+              <textarea
+                id="update-gerekce"
+                name="gerekce"
+                rows="2"
+                required
+                placeholder="Örn: Yoğun tipi ve buzlanma nedeniyle araç geçişine kapatıldı."
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
+            >
+              Durumu Kaydet
+            </button>
+          </form>
+
+          <!-- History -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Değişiklik Geçmişi (${detail.gecmis.length})
+            </h4>
+            <div class="space-y-2">
+              ${historyHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitRoadStatusUpdate(event, roadId) {
+      event.preventDefault();
+      const form = event.target;
+      const payload = {
+        durum: form.durum.value,
+        kim: form.kim.value,
+        gerekce: form.gerekce.value,
+      };
+
+      try {
+        const result = await fetchJson(`/api/yollar/${encodeURIComponent(roadId)}/durum`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        await refreshBaseData();
+        await loadRoads();
+        renderRoadDetail(result.yol);
+
+        const poly = state.polylinesById[roadId];
+        if (poly) poly.openPopup();
+
+        showToast(`${roadId} yolu durumu "${STATUS_LABELS[result.yol.durum] || result.yol.durum}" olarak güncellendi.`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function bootstrap() {
+      initMap();
+      try {
+        await refreshBaseData();
+        await Promise.all([loadSettlements(), loadRoads()]);
+        fitMapToAll();
+      } catch (err) {
+        showToast(`Başlangıç verileri yüklenemedi: ${err.message}`, true);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", bootstrap);
+  </script>
+</body>
+</html>
