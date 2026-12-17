@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+kis_kalkani.db
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
