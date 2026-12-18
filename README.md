@@ -173,3 +173,26 @@ curl http://127.0.0.1:8001/logs?limit=20
 ```bash
 py -m unittest discover -s tests -v
 ```
+
+## İster - Dosya / Uç Nokta Eşleştirme Tablosu
+
+| Modül / İster | Kapsam | Proje Dosyaları | HTTP Uç Noktaları | Durum / Not |
+| :--- | :--- | :--- | :--- | :--- |
+| **1.1** | SQLite şeması (`yerlesimler`, `yollar`, `yol_gecmisi`) ve idempotent JSON veri aktarımı | `app/db.py`, `yerlesimler.json`, `yollar.json` | *(Uygulama açılışında `lifespan` ile otomatik)* | Tamamlandı |
+| **1.2** | Yerleşimleri listeleme, ilçe filtresi, sıralama ve çift yönlü bağlı yollarla detay görüntüleme | `app/main.py`, `app/services.py`, `app/models.py` | `GET /api/yerlesimler`, `GET /api/yerlesimler/{yerlesim_id}` | Tamamlandı |
+| **1.3** | Yolları listeleme/filtreleme, detay, manuel durum güncelleme ve değişiklik geçmişi | `app/main.py`, `app/services.py`, `app/models.py` | `GET /api/yollar`, `GET /api/yollar/{yol_id}`, `PATCH /api/yollar/{yol_id}/durum`, `GET /api/yollar/{yol_id}/gecmis` | Tamamlandı |
+| **1.4** | Leaflet.js harita arayüzü, filtreler, detay paneli ve manuel durum güncelleme formu | `static/index.html`, `app/main.py` | `GET /`, `GET /static/*` | Tamamlandı |
+| **1.5** | Modül 1 otomatik entegrasyon testleri ve GitHub Actions CI | `tests/test_api.py`, `.github/workflows/ci.yml`, `requirements.txt` | *(Test paketi)* | Tamamlandı |
+| **2.1** | Saatlik hava verisi okuma ve ilçe/saat bazlı sorgulama (`5`, `05`, `05:00`) | `app/weather.py`, `app/main.py`, `hava.json` | `GET /hava`, `GET /api/hava` | Tamamlandı |
+| **2.2** | Dinamik risk puanlama motoru (yol tipi, kar, rüzgâr, rakım, buzlanma) | `app/risk.py`, `app/models.py`, `app/main.py` | `GET /api/risk`, `GET /api/yollar?saat=HH` | Tamamlandı |
+| **2.3** | Manuel durum öncelik kuralları (elle `kapali` her zaman `kapali`, elle `riskli` en az `riskli`) | `app/risk.py`, `tests/test_modul2.py` | `GET /api/risk`, `GET /api/yollar?saat=HH` | Tamamlandı |
+| **2.4** | Dijkstra tabanlı en yakın hastane rota hesaplama (`standart`, `4x4`, `ULAŞILAMAZ`) | `app/routing.py`, `app/models.py`, `app/main.py` | `GET /rota`, `GET /api/rota` | Tamamlandı |
+| **2.5** | Arayüzde saat seçici ve seçilen saate göre harita/liste dinamik risk renklendirmesi | `static/index.html`, `app/main.py` | `GET /api/yollar?saat=HH` | Tamamlandı |
+| **2.6** | Arayüzde Rota Bul sekmesi ve haritada güzergâh vurgulama | `static/index.html`, `app/main.py` | `GET /api/rota` | Tamamlandı |
+| **2.7** | Örnek veri seti (`ornek_testler.json`) doğrulaması ve Modül 2 testleri | `tests/test_modul2.py`, `ornek_testler.json`, `.github/workflows/ci.yml` | *(Test paketi)* | Tamamlandı |
+| **3.1** | İki ayrı servis (`core:8000`, `agent:8001`), sabit zamanlı (`hmac.compare_digest`) `X-API-Key` korumalı iç uç noktalar ve `.env.example` | `app/main.py`, `agent_service/main.py`, `agent_service/config.py`, `.env.example`, `.gitignore` | `GET /internal/yerlesimler`, `GET /internal/yollar`, `GET /internal/hava`, `GET /internal/risk`, `GET /internal/rota` | Tamamlandı |
+| **3.2** | Doğal dil çözümleme (Türkçe ek/karakter duyarsız kural tabanlı + opsiyonel `GEMINI_API_KEY`/`OPENAI_API_KEY`) ve `httpx` araç çağrıları | `agent_service/nlp.py`, `agent_service/main.py`, `static/index.html`, `app/main.py` | `POST /sor` (`agent:8001`), `POST /api/ajan/sor` (`core:8000` arayüz proxy) | Tamamlandı |
+| **3.3** | Gerekçeli JSON yanıtı ve sayı uydurmama (tüm skor/maliyet/durum değerleri çekirdek motorundan) | `agent_service/reasoning.py`, `agent_service/main.py`, `tests/test_modul3.py` | `POST /sor` (`agent:8001`) | Tamamlandı |
+| **3.4** | Docker Compose (`core` + `agent`, healthcheck, `depends_on: service_healthy`, `agent_cache` volume), `/health` ve `trace_id`/ms adım loglama | `Dockerfile.core`, `Dockerfile.agent`, `docker-compose.yml`, `.dockerignore`, `app/main.py`, `agent_service/main.py`, `agent_service/logger.py` | `GET /health` (`core:8000`, `agent:8001`), `GET /logs` (`agent:8001`) | Dosyalar, `/health` ve adım loglaması hazır ve doğrulandı; geliştirme makinesinde Docker kurulu olmadığı için `docker compose up` bu makinede canlı çalıştırılamadı |
+| **3.5** | Hava verisi kesintisine dayanıklılık (bellek + `cache/son_hava.json` son bilinen veri fallback'i ve boş önbellekte güvenli uyarı JSON'u) | `agent_service/cache.py`, `agent_service/fallback_engine.py`, `agent_service/main.py`, `app/main.py`, `tests/test_modul3.py` | `POST /sor` (`X-Simulate-Weather-Failure: true` veya `WEATHER_FORCE_FAIL=1`), `GET /internal/hava` | Tamamlandı |
+
