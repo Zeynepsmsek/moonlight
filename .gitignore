@@ -8,6 +8,10 @@ venv/
 env/
 .env
 .env.*
+!.env.example
+
+# Runtime cache
+cache/
 
 # SQLite database files
 *.db
