@@ -11,7 +11,7 @@ services:
       AGENT_SERVICE_URL: "http://agent:8001"
       WEATHER_FORCE_FAIL: "${WEATHER_FORCE_FAIL:-0}"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      test: ["CMD", "python", "-c", "import sys, urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2); sys.exit(0 if r.status == 200 else 1)"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -38,7 +38,7 @@ services:
     volumes:
       - agent_cache:/app/cache
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      test: ["CMD", "python", "-c", "import sys, urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2); sys.exit(0 if r.status == 200 else 1)"]
       interval: 10s
       timeout: 5s
       retries: 5
