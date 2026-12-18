@@ -55,7 +55,7 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
             Kış Kalkanı
             <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
-              Modül 1 &amp; 2 · Risk ve Rota
+              Modül 1, 2 &amp; 3 · Risk, Rota &amp; Ajan
             </span>
           </h1>
           <p class="text-xs text-slate-400">Bitlis İli Kış Ulaşım Ağı, Dinamik Risk Motoru ve En Yakın Hastane Rota Sistemi</p>
@@ -137,20 +137,20 @@
     <!-- Left Sidebar: Lists & Filters -->
     <section class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[420px] lg:min-h-0 overflow-hidden">
       <!-- Tabs -->
-      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 p-1 gap-1 shrink-0">
+      <div class="grid grid-cols-4 border-b border-slate-200 bg-slate-50 p-1 gap-1 shrink-0">
         <button
           id="tab-btn-yerlesimler"
           type="button"
           onclick="switchTab('yerlesimler')"
-          class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          class="py-2 px-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
         >
-          Yerleşimler (<span id="count-yerlesimler">0</span>)
+          Yerleşim (<span id="count-yerlesimler">0</span>)
         </button>
         <button
           id="tab-btn-yollar"
           type="button"
           onclick="switchTab('yollar')"
-          class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+          class="py-2 px-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
         >
           Yollar (<span id="count-yollar">0</span>)
         </button>
@@ -158,9 +158,17 @@
           id="tab-btn-rota"
           type="button"
           onclick="switchTab('rota')"
-          class="py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+          class="py-2 px-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
         >
-          Rota Bul
+          Rota
+        </button>
+        <button
+          id="tab-btn-ajan"
+          type="button"
+          onclick="switchTab('ajan')"
+          class="py-2 px-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          Karar Ajanı
         </button>
       </div>
 
@@ -329,6 +337,60 @@
         <div id="route-result" class="flex-1 overflow-y-auto custom-scroll p-3">
           <div class="text-center text-xs text-slate-500 py-8 leading-relaxed">
             Bir başlangıç yerleşimi ve araç tipi seçerek en yakın hastaneye en düşük maliyetli rotayı hesaplayın.
+          </div>
+        </div>
+      </div>
+
+      <!-- Decision Agent Tab -->
+      <div id="tab-ajan" class="hidden flex-1 flex flex-col min-h-0">
+        <form onsubmit="askDecisionAgent(event)" class="p-3 border-b border-slate-100 space-y-2.5 bg-slate-50/50 shrink-0">
+          <div>
+            <label for="agent-question" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              Doğal Dil Sorusu
+            </label>
+            <textarea
+              id="agent-question"
+              rows="3"
+              required
+              placeholder="Örn: Saat 10:00'da Taşlıyamaç'tan ambulans çıkarsa hangi hastaneye gider, hangi yoldan?"
+              class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+            >Saat 10:00'da Taşlıyamaç'tan ambulans çıkarsa hangi hastaneye gider, hangi yoldan?</textarea>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onclick="setAgentExample('Saat 10:00\'da Taşlıyamaç\'tan ambulans çıkarsa hangi hastaneye gider, hangi yoldan?')"
+              class="text-[11px] px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+            >
+              Taşlıyamaç 10:00 (4x4)
+            </button>
+            <button
+              type="button"
+              onclick="setAgentExample('Gece 3\'te Bozdağ\'dan standart araçla en yakın hastaneye gidilebilir mi?')"
+              class="text-[11px] px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+            >
+              Bozdağ 03:00 (Standart)
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+            <input
+              id="agent-sim-fail"
+              type="checkbox"
+              class="rounded border-slate-400 text-amber-600 focus:ring-amber-500"
+            />
+            <span>Hava kesintisi simüle et (son bilinen veri)</span>
+          </label>
+          <button
+            id="agent-submit-btn"
+            type="submit"
+            class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition"
+          >
+            Karar Ajanına Sor
+          </button>
+        </form>
+        <div id="agent-result" class="flex-1 overflow-y-auto custom-scroll p-3">
+          <div class="text-center text-xs text-slate-500 py-8 leading-relaxed">
+            Türkçe bir soru yazın; Karar Ajanı çekirdek servisten güncel hava, risk ve rota verilerini alıp gerekçeli yanıt üretsin.
           </div>
         </div>
       </div>
@@ -580,15 +642,16 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      const tabs = ["yerlesimler", "yollar", "rota"];
+      const tabs = ["yerlesimler", "yollar", "rota", "ajan"];
       tabs.forEach((t) => {
         const panel = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
+        if (!panel || !btn) return;
         const isActive = t === tab;
         panel.classList.toggle("hidden", !isActive);
         btn.className = isActive
-          ? "py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
-          : "py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+          ? "py-2 px-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm"
+          : "py-2 px-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
       });
     }
 
@@ -1422,6 +1485,125 @@
         renderRouteOnMap(data, zoomToRoute);
       } catch (err) {
         showToast(err.message, true);
+      }
+    }
+
+    function setAgentExample(text) {
+      const input = document.getElementById("agent-question");
+      if (input) input.value = text;
+    }
+
+    function renderAgentResult(data, isError = false) {
+      const container = document.getElementById("agent-result");
+      if (!container) return;
+
+      if (isError && !data.cevap) {
+        container.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5 text-xs">
+            <div class="font-bold text-amber-900">Karar Ajanı Uyarısı</div>
+            <p class="text-amber-800 leading-relaxed">${escapeHtml(data.detail || data.uyari || "Ajan servisine ulaşılamadı.")}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const havaText = String(data.hava_verisi || "bilinmiyor");
+      const isFallback = havaText.includes("son bilinen");
+      const isUnavailable = String(data.cevap || "").includes("ULAŞILAMAZ") || isError;
+      const havaBadgeCls = havaText === "güncel"
+        ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+        : isFallback
+          ? "bg-amber-100 text-amber-900 border-amber-300"
+          : "bg-red-100 text-red-800 border-red-200";
+
+      const rotaChips = (data.rota || []).length
+        ? data.rota
+            .map(
+              (rid) => `
+              <button
+                type="button"
+                onclick="selectRoad('${escapeHtml(rid)}', true)"
+                class="px-2 py-0.5 rounded-md bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-mono font-semibold text-xs transition"
+              >
+                ${escapeHtml(rid)}
+              </button>
+            `
+            )
+            .join('<span class="text-slate-400">→</span>')
+        : '<span class="text-slate-500 text-xs">Rota yok</span>';
+
+      const reasonsHtml = (data.gerekce || []).length
+        ? data.gerekce
+            .map((g) => `<li class="text-xs text-slate-700 leading-relaxed">${escapeHtml(g)}</li>`)
+            .join("")
+        : '<li class="text-xs text-slate-500">Ek gerekçe yok.</li>';
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl ${isUnavailable ? "bg-red-50 border-red-200" : "bg-indigo-50 border-indigo-200"} border space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${isUnavailable ? "text-red-700" : "text-indigo-700"}">Ajan Yanıtı</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${havaBadgeCls}">
+                Hava: ${escapeHtml(havaText)}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed">${escapeHtml(data.cevap || "")}</p>
+            <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-200/70">
+              <span class="text-[11px] text-slate-500 mr-1">Rota:</span>
+              ${rotaChips}
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Gerekçe</div>
+            <ul class="list-disc pl-4 space-y-1">${reasonsHtml}</ul>
+          </div>
+
+          <details class="rounded-lg border border-slate-200 bg-white p-2 text-xs">
+            <summary class="cursor-pointer font-semibold text-slate-600">Ham JSON Yanıtı</summary>
+            <pre class="mt-2 p-2 rounded bg-slate-900 text-slate-100 text-[11px] overflow-x-auto">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+          </details>
+        </div>
+      `;
+
+      if (data.detay && data.detay.durum === "BULUNDU" && Array.isArray(data.detay.yerlesimler)) {
+        renderRouteOnMap(data.detay, true);
+      }
+    }
+
+    async function askDecisionAgent(event) {
+      event.preventDefault();
+      const input = document.getElementById("agent-question");
+      const btn = document.getElementById("agent-submit-btn");
+      const simFail = document.getElementById("agent-sim-fail")?.checked;
+      const soru = (input?.value || "").trim();
+      if (!soru) return;
+
+      const headers = { "Content-Type": "application/json" };
+      if (simFail) {
+        headers["X-Simulate-Weather-Failure"] = "true";
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Hesaplanıyor...";
+      }
+
+      try {
+        const res = await fetch("/api/ajan/sor", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ soru }),
+        });
+        const data = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+        renderAgentResult(data, !res.ok);
+      } catch (err) {
+        renderAgentResult({ detail: `İstek hatası: ${err.message}` }, true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Karar Ajanına Sor";
+        }
       }
     }
 
